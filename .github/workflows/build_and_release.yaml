@@ -52,8 +52,8 @@ jobs:
           platforms = {
               "windows": "windows-latest",
               # Ubuntu 26.04 static OpenSSL dependencies break bundled libarchive.
-              "Linux":"ubuntu-24.04",
-              "macOS":"macOS-最新",
+              "linux": "ubuntu-24.04",
+              "macos": "macos-latest",
           }
           selected = {}
           if os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch":
@@ -67,11 +67,10 @@ jobs:
 
       - name: Fetch Aseprite release link
         id: aseprite-link
-        uses: a1393323447/fetch-release@main
-        with:
-            group: aseprite
-            repo: aseprite
-            match: Aseprite-.*?-Source.zip
+        shell: bash
+        run: |
+          echo "release-tag=v1.3.18.7" >> "$GITHUB_OUTPUT"
+          echo "download-link=https://github.com/aseprite/aseprite/releases/download/v1.3.18.7/Aseprite-v1.3.18.7-Source.zip" >> "$GITHUB_OUTPUT"
 
   create-release:
     name: Create Release
@@ -79,7 +78,7 @@ jobs:
     needs: fetch-aseprite-info
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish }}
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v7
       - uses: ncipollo/release-action@v1.21.0
@@ -98,7 +97,7 @@ jobs:
            (github.event_name == 'workflow_dispatch' && !inputs.publish &&
             needs.create-release.result == 'skipped')) }}
     permissions:
-      contents: write
+      contents: read
     runs-on: ${{ matrix.os }}
     strategy:
         matrix:
